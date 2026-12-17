@@ -1,0 +1,18 @@
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: 5.2.x
+      - name: Install dependencies
+        run: opam install --no-depexts --with-test -y dune alcotest
+      - name: Build and run tests
+        run: |
+          opam exec -- dune build --profile=dev
+          opam exec -- dune runtest
