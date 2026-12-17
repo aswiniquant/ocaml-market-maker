@@ -44,6 +44,24 @@ let test_antisymmetry_and_boundary_shutoff () =
   Alcotest.(check bool) "ask shutoff at -Q" true (q_bot.ask_offset >= 1e8);
   Alcotest.(check (float 1e-6)) "h even symmetry around q=0" 0.0 (sol_pade.h.(q_max - 1) -. sol_pade.h.(q_max + 1))
 
+let test_hjb_ode_residual () =
+  let p = { Types.default_params with max_inventory = 2; horizon = 1.0 } in
+  let m = Glt_solver.build_matrix p in
+  let tau = 0.1 in
+  let dtau = 1e-3 in
+  let sol_plus = Glt_solver.solve_at ~steps:400 Pade_expm p ~tau:(tau +. dtau) in
+  let sol_minus = Glt_solver.solve_at ~steps:400 Pade_expm p ~tau:(tau -. dtau) in
+  let sol_mid = Glt_solver.solve_at ~steps:400 Pade_expm p ~tau in
+  let rhs = Glt_solver.matvec m sol_mid.v in
+  let dim = Array.length sol_mid.v in
+  let max_rel_err = ref 0.0 in
+  for idx = 1 to dim - 2 do
+    let dv_dtau = (sol_plus.v.(idx) -. sol_minus.v.(idx)) /. (2.0 *. dtau) in
+    let scale = max 1.0 (abs_float (rhs.(idx))) in
+    let rel_err = abs_float (dv_dtau -. rhs.(idx)) /. scale in
+    if rel_err > !max_rel_err then max_rel_err := rel_err
+  done;
+  Alcotest.(check (float 1e-2)) "interior dv/dtau matches M*v(tau)" 0.0 !max_rel_err
 let test_time_varying_tau_and_simulator () =
   let p = { Types.default_params with max_inventory = 3; horizon = 1.0 } in
   let sol_long = Glt_solver.solve_at Pade_expm p ~tau:1.0 in
@@ -79,6 +97,8 @@ let () =
         [
           Alcotest.test_case "antisymmetry, RK4 vs Pade, and boundary shutoff" `Quick
             test_antisymmetry_and_boundary_shutoff;
+          Alcotest.test_case "interior HJB ODE residual (dv/dtau = M*v)" `Quick
+            test_hjb_ode_residual;
         ] );
       ( "simulator_and_metrics",
         [

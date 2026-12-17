@@ -61,7 +61,8 @@ let quote_for_step ~policy ~(params : Types.params) ~sol_grid ~step_idx ~mid ~in
         reservation_price = mid;
       }
 
-let run_path ~(policy : policy) ~(config : sim_config) : sim_path =
+let run_path_with_grid ~(policy : policy) ~(config : sim_config)
+    ~(sol_grid : Glt_solver.solution option array) : sim_path =
   let p = Types.validate_params_exn config.params in
   if not (Float.is_finite config.dt && config.dt > 0.0) then
     invalid_arg "Simulator.run_path: dt must be > 0";
@@ -70,7 +71,7 @@ let run_path ~(policy : policy) ~(config : sim_config) : sim_path =
   let rng = Random.State.make [| config.seed |] in
   let n_steps = max 1 (int_of_float (ceil (p.horizon /. config.dt))) in
   let actual_dt = p.horizon /. float_of_int n_steps in
-  let sol_grid = build_glt_grid ~policy ~params:p ~n_steps ~actual_dt in
+  let _ = sol_grid in
 
   let mid = ref p.s0 in
   let inv = ref p.q0 in
@@ -205,8 +206,19 @@ let run_path ~(policy : policy) ~(config : sim_config) : sim_path =
     max_abs_inventory = !max_inv;
   }
 
-let run_ensemble ~(policy : policy) ~(config : sim_config) ~trials : sim_path array =
+let run_path ~(policy : policy) ~(config : sim_config) : sim_path =
+  let p = config.params in
+  let n_steps = max 1 (int_of_float (ceil (p.horizon /. config.dt))) in
+  let actual_dt = p.horizon /. float_of_int n_steps in
+  let sol_grid = build_glt_grid ~policy ~params:p ~n_steps ~actual_dt in
+  run_path_with_grid ~policy ~config ~sol_grid
+
+let run_ensemble ~(policy : policy) ~(config : sim_config) ~(trials : int) : sim_path array =
   if trials <= 0 then invalid_arg "Simulator.run_ensemble: trials must be > 0";
+  let p = config.params in
+  let n_steps = max 1 (int_of_float (ceil (p.horizon /. config.dt))) in
+  let actual_dt = p.horizon /. float_of_int n_steps in
+  let sol_grid = build_glt_grid ~policy ~params:p ~n_steps ~actual_dt in
   Array.init trials (fun i ->
       let cfg_i = { config with seed = config.seed + (i * 1_000_003) } in
-      run_path ~policy ~config:cfg_i)
+      run_path_with_grid ~policy ~config:cfg_i ~sol_grid)
