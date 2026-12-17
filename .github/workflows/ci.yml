@@ -15,4 +15,6 @@ jobs:
       - name: Build and run tests
         run: |
           opam exec -- dune build --profile=dev
+          opam exec -- dune build --profile=release @all
           opam exec -- dune runtest
+          opam exec -- dune exec ocaml-market-maker -- --trials 50

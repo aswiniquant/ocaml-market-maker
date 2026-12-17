@@ -10,6 +10,7 @@ Institutional-grade optimal market-making library, numerical PDE/ODE solver, and
 * **Numerical & Domain Hardening:** Enforces strict finite/non-negative domain invariants (`invalid_arg`) and uses `Float.log1p` for small-argument stability in `Theory` and `Glt_solver`.
 * **Competing-Risks Event Simulation & Markout Analytics:** Simulates Poisson and Hawkes arrival processes with cancel latency $\Delta \tau$ and computes post-fill markout alpha (`mean_realized_spread`), PnL statistics, Sharpe ratio, and inventory drawdowns.
 * **Strict Interfaces, Tests & CI:** Clean Dune layout (`lib/`, `bin/`, `test/`, `docs/`) with `.mli` signatures, `alcotest` verification, and GitHub Actions CI.
+* **HJB Generator Residual Verification:** `alcotest` suite checks centered finite-difference time derivatives against the linearized HJB operator ($\dot{\mathbf{v}}(\tau) = \mathbf{M}\mathbf{v}(\tau)$) at interior nodes.
 
 ## Quickstart
 
