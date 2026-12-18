@@ -1,5 +1,7 @@
 # Mathematical Foundations — `ocaml-market-maker`
 
+---
+
 ## 1. Market Microstructure & Inventory Setup
 Consider a market maker quoting limit sell (ask) and limit buy (bid) prices around a mid-price process $S_t$ over a finite trading horizon $[0, T]$, with time-to-maturity $\tau = T - t \ge 0$:
 - **Mid-price dynamics:** Under the baseline Avellaneda–Stoikov (AS) model, $S_t$ follows an arithmetic Brownian motion:
@@ -9,6 +11,7 @@ Consider a market maker quoting limit sell (ask) and limit buy (bid) prices arou
 - **Quote offsets & arrival intensities:** For bid distance $\delta_t^b \ge 0$ below $S_t$ and ask distance $\delta_t^a \ge 0$ above $S_t$, exponential fill intensities are modeled as:
   $$\lambda^b(\delta^b) = A e^{-\kappa \delta^b}, \qquad \lambda^a(\delta^a) = A e^{-\kappa \delta^a}, \qquad A > 0,\ \kappa > 0.$$
 
+---
 ---
 
 ## 2. Avellaneda–Stoikov (AS) Optimal Quoting (2008)
@@ -21,6 +24,7 @@ where $\operatorname{log1p}(x) = \ln(1 + x)$ preserves accuracy for small $\gamm
 $$p^{b*}(s, q, \tau) = r(s, q, \tau) - \frac{\delta^{a*} + \delta^{b*}}{2}, \qquad p^{a*}(s, q, \tau) = r(s, q, \tau) + \frac{\delta^{a*} + \delta^{b*}}{2}.$$
 
 ---
+---
 
 ## 3. Guéant–Lehalle–Tapia (GLT) Linearized HJB System (2012)
 
@@ -28,6 +32,8 @@ $$p^{b*}(s, q, \tau) = r(s, q, \tau) - \frac{\delta^{a*} + \delta^{b*}}{2}, \qqu
 On the bounded inventory grid $q \in \{-Q, \dots, +Q\}$ with terminal boundary condition $V_q(T) = -q S_T - \ell(q)$ (where $\ell(q)$ is a terminal inventory penalty, e.g., $c q^2$), factoring out wealth and mid-price dependence leads to value functions $h_q(\tau)$ satisfying:
 $$\frac{dh_q}{d\tau} = -\frac{1}{2}\gamma \sigma^2 q^2 + \max_{\delta^a \ge 0} \frac{\lambda^a(\delta^a)}{\gamma}\Bigl(1 - e^{-\gamma(\delta^a + h_q - h_{q-1})}\Bigr) + \max_{\delta^b \ge 0} \frac{\lambda^b(\delta^b)}{\gamma}\Bigl(1 - e^{-\gamma(\delta^b + h_q - h_{q+1})}\Bigr),$$
 with boundary shutoff at $q = +Q$ (no further bid accumulation $q+1 > Q$) and $q = -Q$ (no further ask shorting $q-1 < -Q$).
+
+---
 
 ### 3.2 Cole–Hopf / Exponential Linearization: $\dot{\mathbf{v}}(\tau) = \mathbf{M}\mathbf{v}(\tau)$
 Integrating the nonlinear ODE for $h_q(\tau)$ directly can suffer from stiffness and steep gradients near boundaries or large $\gamma$. Guéant, Lehalle, and Tapia introduce the exponential transformation:
@@ -49,6 +55,9 @@ Because $\mathbf{M}$ is tridiagonal and constant in $\tau$, we can advance $\mat
 $$\delta_q^{a*}(\tau) = \frac{1}{\gamma}\operatorname{log1p}\!\left(\frac{\gamma}{\kappa}\right) + h_q(\tau) - h_{q-1}(\tau), \qquad \delta_q^{b*}(\tau) = \frac{1}{\gamma}\operatorname{log1p}\!\left(\frac{\gamma}{\kappa}\right) + h_q(\tau) - h_{q+1}(\tau),$$
 respecting boundary shutoff at $q = \pm Q$.
 
+---
+---
+
 ## 4. Non-Monotonicity of AS Spread in Risk Aversion (gamma)
 
 In the Avellaneda–Stoikov optimal spread expression,
@@ -62,6 +71,9 @@ the two terms pull in opposite directions as risk aversion $\gamma$ varies:
 
 Consequently, $S_{\text{AS}}$ is **non-monotonic** in $\gamma$ across general parameter regimes: when $\sigma^2 \tau$ is small and $\kappa$ is moderate, the tightening liquidity term can outweigh the inventory term over intermediate ranges of $\gamma$, whereas at higher volatility $\sigma$ or longer horizon $\tau$, the $\gamma \sigma^2 \tau$ term dominates and spread increases monotonically with $\gamma$.
 
+---
+---
+
 ## 5. Hawkes Excitation & Stale-Quote Latency
 
 Under self-exciting Hawkes flow in the simulator, arrival intensity responds to past order-flow clustering with excitation $\mathcal{E}_t$ and exponential decay over depth/offset $\delta$:
@@ -69,3 +81,6 @@ Under self-exciting Hawkes flow in the simulator, arrival intensity responds to 
 $$\lambda_t(\delta) = A\,(1 + \mathcal{E}_t)\,e^{-\kappa \delta}.$$
 
 When quote cancellation/update latency $\Delta \tau > 0$ is present, quotes computed at earlier times lag current market state and inventory, reducing fill counts under rapid market shifts and eroding post-fill markout alpha.
+
+---
+
