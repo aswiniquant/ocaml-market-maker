@@ -6,6 +6,26 @@ Institutional-grade optimal market-making library, numerical PDE/ODE solver, and
 
 ---
 
+![Market-Making Regime & Latency Benchmarks](docs/assets/mm_regime_benchmarks.png)
+
+| Regime / Stress Test | Best Strategy | Mean PnL | Sharpe | Markout Alpha |
+| --- | --- | --- | --- | --- |
+| Calm / Poisson (1A) | GLT (Pade expm) | `62.57` | `10.276` | `0.64267` |
+| Calm / Hawkes (1B) | AS Approximation | `556.90` | `34.445` | `0.64578` |
+| High-Vol / Inventory (2) | Naive Symmetric (`0.2`) | `116.65` | `8.156` | `0.20037` |
+| Latency Sweep `0.000 -> 0.050` (3) | AS at `0.050` | `273.18` | `9.897` | `0.59205` |
+
+<details>
+<summary>Monte Carlo snapshot (<code>dune exec ocaml-market-maker -- --trials 2000 --seed 42 --all-regimes</code>)</summary>
+
+```text
+Regime 1A (Poisson, latency=0.0100): GLT Mean PnL=62.5719 (Sharpe=10.276), AS=60.2302 (6.7280)
+Regime 1B (Hawkes,  latency=0.0100): AS  Mean PnL=556.9008 (Sharpe=34.445), GLT=522.4980 (28.667)
+Regime 2  (High-Vol, Q=4):          Naive Mean PnL=116.6473 (Sharpe=8.156), GLT=78.2325 (3.200)
+Regime 3  (delta_tau 0.000->0.050): GLT 421.3381->123.9748 | AS 409.5305->273.1777
+```
+
+</details>
 ## Highlights
 
 * **Cole–Hopf Linearization & `[6/6]` Scaling-and-Squaring Padé Solver:** Reformulates the GLT HJB system into a linear ODE system $\dot{\mathbf{v}}(\tau) = \mathbf{M}\mathbf{v}(\tau)$ solved via `expm_pade6` (`solve_at` / `solve`) alongside an RK4 reference solver.
