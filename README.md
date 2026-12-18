@@ -26,6 +26,9 @@ Regime 3  (delta_tau 0.000->0.050): GLT 421.3381->123.9748 | AS 409.5305->273.17
 ```
 
 </details>
+
+---
+
 ## Highlights
 
 * **Cole–Hopf Linearization & `[6/6]` Scaling-and-Squaring Padé Solver:** Reformulates the GLT HJB system into a linear ODE system $\dot{\mathbf{v}}(\tau) = \mathbf{M}\mathbf{v}(\tau)$ solved via `expm_pade6` (`solve_at` / `solve`) alongside an RK4 reference solver.
